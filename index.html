@@ -409,6 +409,16 @@ var STUDY = {
   entries: {code:'entry.1335629235', attempt:'entry.1998676875', arabic:'entry.420507414', scribe_used:'entry.370671478', flags:'entry.1310941852', addition:'entry.886968208', score:'entry.635060064', caught:'entry.1332028299', false_flags:'entry.1542597228', time_listen_s:'entry.1097947939', time_note_s:'entry.577269084', audio_played_s:'entry.1304085060', english_hidden:'entry.1613330096', device:'entry.467544530', grade:'entry.832040113'}
 };
 
+/* Department study link (?kfshrc): the opening screen shows the KFSH&RC grades, and attempt codes
+   start with K- so these attempts can be told apart in the form. Without it the page is the public version. */
+var DEPT = /(?:^|[?&])kfshrc(?:[=&]|$)/i.test(location.search);
+if (DEPT){
+  document.querySelector('#about [data-q="grade"]').innerHTML = [
+    ['consultant','Consultant'], ['assistant-consultant','Assistant Consultant'], ['specialist','Specialist'],
+    ['fellow','Fellow'], ['resident','Resident']
+  ].map(function(o){ return '<button type="button" class="opt" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('');
+}
+
 /* ---------- content ---------- */
 var LINES = DATA.lines; // [{n,spk,ar,en,start,end}]
 var DUR = DATA.duration;
@@ -504,7 +514,7 @@ function fresh(){
           about:{grade:null, arabic:null, scribe:null}, code:makeCode(), attempt:nextAttempt(), hideEn:false,
           tListen0:0, tNote0:0, timeListen:0, timeNote:0, audioPlayed:0, submitted:false};
 }
-function makeCode(){ var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s=''; for (var i=0;i<6;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function makeCode(){ var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s=''; for (var i=0;i<6;i++) s+=a[Math.floor(Math.random()*a.length)]; return (DEPT ? 'K-' : '') + s; }
 function nextAttempt(){ var n=1; try{ n = (parseInt(localStorage.getItem('bys1-attempts')||'0',10)||0)+1; }catch(e){} return n; }
 function noteAttempt(){ try{ localStorage.setItem('bys1-attempts', String(S.attempt)); }catch(e){} }
 function deviceClass(){ var w = window.innerWidth; return w < 600 ? 'phone' : (w < 1100 ? 'tablet' : 'desktop'); }
