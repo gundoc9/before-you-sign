@@ -8,9 +8,9 @@ The six planted errors cover the ways scribe notes go wrong: the wrong person, s
 
 The case is fictional. The voices were made with ElevenLabs text to speech and a native Gulf Arabic speaker checked the Arabic. Sources for the clinical claims are in `SOURCES.md` and on the review screen.
 
-**What is recorded.** Before the consultation the page asks three questions (grade, Gulf Arabic, previous use of an AI scribe). On signing, it sends those answers, the lines marked, any text added, the score, the errors caught, the time spent on the consultation and on the note, the seconds of audio played, whether the English transcript was hidden and the device type to a Google Form owned by the author, with a random six-character code for the attempt. No name, email address or IP address is collected, and the page says so before the exercise starts. The results are for an anonymous study of how AI-scribe notes are checked before signing.
+**What is recorded.** Nothing. The public page asks no questions and sends nothing. The study version, which recorded anonymous attempts to a form, is switched off until the departmental study has its approval.
 
-Everything else stays on the device: one HTML file with the audio and typefaces embedded, nothing else fetched. It opens on the first screen every time.
+Everything stays on the device: one HTML file with the audio and typefaces embedded, nothing else fetched. It opens on the first screen every time.
 
 Files: `index.html` (the page), `before-you-sign-icon-180.png` (home-screen icon), `before-you-sign-card.png` (link preview), `SOURCES.md`, `LICENSE`.
 
