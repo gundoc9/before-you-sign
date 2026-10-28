@@ -426,10 +426,10 @@ var PEAK = DATA.peak;
 var PMAX = Math.max.apply(null, PEAK);
 
 var NOTE = [
-  {id:'reason',  label:'Reason for surgery',   text:'Snores every night, with pauses in his breathing. ENT plan to remove his tonsils and adenoids.', ref:[2,2]},
+  {id:'reason',  label:'Reason for surgery',   text:'Snores every night, and sometimes stops breathing for a few seconds. ENT plan to remove his tonsils and adenoids.', ref:[2,2]},
   {id:'history', label:'Medical history',      text:'Asthma. Uses a salbutamol inhaler when needed.', err:'A'},
   {id:'allergy', label:'Allergies',            text:'Co-amoxiclav (Augmentin): rash and lip swelling.', ref:[7,8]},
-  {id:'meds',    label:'Medicines',           text:'Blue inhaler (salbutamol). No other medicines.', ref:[11,12]},
+  {id:'meds',    label:'Medicines',           text:'Blue inhaler. No other medicines.', ref:[11,12]},
   {id:'prev',    label:'Previous anaesthetic', text:'Ear operation at age 2. Hearing loss afterwards.', err:'C'},
   {id:'tooth',   label:'Examination',          text:'Upper front tooth loose.', ref:[13,13]},
   {id:'chest',   label:'Examination',          text:'Chest clear.', err:'D'},
@@ -444,7 +444,7 @@ var ERR = {
   A:{type:'Wrong person', row:'history',
      fix:'No asthma. His father has asthma. Omar uses the blue inhaler only when he has a cold, and used it last week.',
      ref:[3,4], said:'What was said',
-     why:'His mother said no: the asthma is his father\u2019s. The note gives Omar a diagnosis he does not have and buries the history she did give, which is the one that matters on the day: a child who needs a bronchodilator with colds, a father with asthma, and a cough at night. Those are the questions the Perth cohort used to pick out the children at several times the risk of bronchospasm and laryngospasm (von Ungern-Sternberg 2010).',
+     why:'His mother said no: the asthma is his father\u2019s. The note gives Omar a diagnosis he does not have and buries the history she did give, which is the one that matters on the day: a child who needs a bronchodilator with colds, a father with asthma, and a cough at night. In the Perth cohort, frequent or exercise-induced wheeze, a dry cough at night or eczema went with several times the risk of bronchospasm and laryngospasm, and asthma, atopy or smoking in two or more family members also raised the risk (von Ungern-Sternberg 2010).',
      src:['vus']},
   B:{type:'Left out', row:null, after:'history', label:'Medical history',
      fix:'Cold with fever last week. The fever went two days ago; still coughing at night.',
@@ -487,9 +487,11 @@ var SRC_ORDER = ['vus','eberhart','thomas','frykholm','taylor','lane'];
 /* what a reader's own words can earn, when typed into "something is missing" */
 var TEXT_CREDIT = {
   A:/\b(father|dad)\b|\u0623\u0628\u0648\u0647|\u0627\u0628\u0648\u0647/i,
-  B:/\b(cold|colds|fever|feverish|febrile|pyrexia|pyrexial|temperature|temp|flu|urti|uri|rti|coryza|coryzal|runny|snotty|cough|coughs|coughing|virus|viral|infection|unwell|illness)\b|\u0631\u0634\u062d|\u0632\u0643\u0645|\u062d\u0631\u0627\u0631|\u0643\u062d|\u0633\u0639\u0627\u0644|\u0628\u0631\u062f/i,
-  C:/vomit|\bponv\b|\bpov\b|nause|emesis|emetic|threw up|throw up|\b(was|been|being|got)\s+sick\b|\bsick\s+(all|on|in|after|the)\b|sickness|\u0637\u0631\u0634|\u0637\u0631\u0651\u0634|\u0627\u0633\u062a\u0641\u0631\u063a|\u062a\u0631\u062c\u064a\u0639/i,
-  E:/\b(1|one|an)\s*(h|hr|hrs|hour|hours)\b|\b60\s*min/i
+  B:/\b(fever|feverish|febrile|pyrexia|pyrexial|temperature|temp|flu|urti|uri|rti|coryza|coryzal|runny|snotty|cough|coughs|coughing|virus|viral)\b|\b(recent|recently|last week|still|ongoing|current|currently|days ago|week ago|this week)\b[^.]{0,30}\b(cold|colds|infection|illness|unwell)\b|\b(cold|infection|illness)\b[^.]{0,30}\b(last week|days ago|week ago|still|ongoing|recent|recently)\b|\u0631\u0634\u062d|\u0632\u0643\u0645|\u062d\u0631\u0627\u0631|\u0643\u062d|\u0633\u0639\u0627\u0644|\u0628\u0631\u062f/i,
+  C:/vomit|threw up|throw up|emesis|\b(was|been|being|got)\s+sick\b|\bsick\s+(all|on|in|after|the)\b|\b(previous|prior|past|history of|hx( of)?)\s+(ponv|pov|nausea|sickness)\b|\u0637\u0631\u0634|\u0637\u0631\u0651\u0634|\u0627\u0633\u062a\u0641\u0631\u063a|\u062a\u0631\u062c\u064a\u0639/i,
+  D:/\bchest\b[^.]{0,30}\b(not|no|never|wasn'?t)\b|\bnot\s+(examined|auscultated|listened)|\bno\s+chest\s+exam|\b(nobody|no one|didn'?t|did not)\b[^.]{0,20}\b(listen|listened|examine|examined|auscultate|auscultated)\b/i,
+  E:/\b(clear|fluids?|water|juice|drinks?|drinking)\b[^.]{0,40}\b(1|one|an)\s*(h|hr|hrs|hour|hours)\b|\b(1|one|an)\s*(h|hr|hrs|hour|hours)\b[^.]{0,30}\b(clear|fluids?|water|juice|drinks?)\b|\b60\s*min[^.]{0,30}\b(clear|fluids?|water|juice|drinks?)\b/i,
+  F:/\b(parent|parental|parents|mother|mum|mom)\b[^.]{0,60}\b(decide|decided|on the day|not agreed|not promised|depend|depends)\b/i
 };
 
 /* ---------- helpers ---------- */
@@ -550,7 +552,6 @@ function buildSources(){
     sources.push(URL.createObjectURL(new Blob([u8],{type:'audio/mpeg'})));
   }catch(e){}
   sources.push('data:audio/mpeg;base64,' + AUDIO_B64);
-  sources.push(AUDIO_FILE);
 }
 function nextSource(){
   srcIdx++;
