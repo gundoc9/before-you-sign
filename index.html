@@ -112,6 +112,7 @@ h1{font:700 27px/1.15 var(--serif);letter-spacing:-.015em;text-wrap:balance}
 .consent{margin-top:18px;font:400 15px/1.5 var(--serif);color:var(--ink-2);max-width:62ch}
 .lang{display:inline-flex;align-items:center;gap:8px;margin-left:auto;border:1.5px solid var(--ink-2);border-radius:6px;background:var(--paper);padding:7px 11px;font:700 14.5px/1 var(--serif);color:var(--ink)}
 .lang[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.step,.lang{position:relative} .step::after{content:"";position:absolute;inset:-3px -2px} .lang::after{content:"";position:absolute;inset:-7px 0}
 .no-en .line-btn .en,.no-en .t-head .en-h{display:none}
 .no-en .t-meta{display:block}
 /* step 1: consultation */
@@ -314,9 +315,9 @@ h1{font:700 27px/1.15 var(--serif);letter-spacing:-.015em;text-wrap:balance}
   <header class="top">
     <div class="brand"><span class="brand-name">Before you sign</span><span class="brand-case">Case 1</span></div>
     <nav class="steps" aria-label="Steps">
-      <button class="step" type="button" data-step="1" id="step-1"><span class="step-n">1</span><span class="step-l">Listen</span></button>
-      <button class="step" type="button" data-step="2" id="step-2"><span class="step-n">2</span><span class="step-l">Sign</span></button>
-      <button class="step" type="button" data-step="3" id="step-3"><span class="step-n">3</span><span class="step-l">Review</span></button>
+      <button class="step" type="button" data-step="1" id="step-1" aria-label="1 Listen"><span class="step-n">1</span><span class="step-l">Listen</span></button>
+      <button class="step" type="button" data-step="2" id="step-2" aria-label="2 Sign"><span class="step-n">2</span><span class="step-l">Sign</span></button>
+      <button class="step" type="button" data-step="3" id="step-3" aria-label="3 Review"><span class="step-n">3</span><span class="step-l">Review</span></button>
     </nav>
   </header>
 
@@ -455,7 +456,7 @@ var ERR = {
   C:{type:'Dialect', row:'prev',
      fix:'Ear operation at age 2. Vomited all the way home afterwards.',
      ref:[9,10], said:'What was said',
-     why:'In Gulf Arabic \u0637\u0631\u0651\u0634 means he vomited. In the classical dictionaries the same root means deafness, and \u0623\u0637\u0631\u0634 means deaf. After an ear operation, hearing loss sounded believable, so the line reads well. Vomiting after a previous operation, in the child or in close family, is one of the four factors in the POVOC score (Eberhart 2004). His age and the length of the operation are two more, and children with three of the four vomited 55% of the time in the group the score was built on.',
+     why:'In Gulf Arabic \u0637\u0631\u0651\u0634 means he vomited. In the classical dictionaries the same root means deafness, and \u0623\u0637\u0631\u0634 means deaf. After an ear operation, hearing loss sounded believable, so the line reads well. Vomiting after a previous operation, in the child or in close family, is one of the four factors in the POVOC score (Eberhart 2004). His age is a second, and an operation of 30 minutes or more is a third. Children with three of the four vomited 55% of the time in the group the score was built on.',
      src:['eberhart','lane']},
   D:{type:'Made up', row:'chest',
      fix:'Chest not examined in clinic. To be examined on the day.',
@@ -485,15 +486,28 @@ var SRC = {
 };
 var SRC_ORDER = ['vus','eberhart','thomas','frykholm','taylor','lane'];
 
-/* what a reader's own words can earn, when typed into "something is missing" */
+/* what a reader's own words can earn, when typed into "something is missing". B and C are tried at every match
+   (the g), because a "no" can belong to one match and not to the next: see earns() */
 var TEXT_CREDIT = {
-  A:/\b(father|dad)\b|\u0623\u0628\u0648\u0647|\u0627\u0628\u0648\u0647/i,
-  B:/\b(fever|feverish|febrile|pyrexia|pyrexial|temperature|temp|flu|urti|uri|rti|coryza|coryzal|runny|snotty|cough|coughs|coughing|virus|viral)\b|\b(recent|recently|last week|still|ongoing|current|currently|days ago|week ago|this week)\b[^.]{0,30}\b(cold|colds|infection|illness|unwell)\b|\b(cold|infection|illness)\b[^.]{0,30}\b(last week|days ago|week ago|still|ongoing|recent|recently)\b|\u0631\u0634\u062d|\u0632\u0643\u0645|\u062d\u0631\u0627\u0631|\u0643\u062d|\u0633\u0639\u0627\u0644|\u0628\u0631\u062f/i,
-  C:/vomit|threw up|throw up|emesis|\b(was|been|being|got)\s+sick\b|\bsick\s+(all|on|in|after|the)\b|\b(previous|prior|past|history of|hx( of)?)\s+(ponv|pov|nausea|sickness)\b|\u0637\u0631\u0634|\u0637\u0631\u0651\u0634|\u0627\u0633\u062a\u0641\u0631\u063a|\u062a\u0631\u062c\u064a\u0639/i,
+  A:/\b(father|dad|paternal)\b|\u0623\u0628\u0648\u0647|\u0627\u0628\u0648\u0647|\u0648\u0627\u0644\u062f\u0647/i,
+  B:/\b(fever|feverish|febrile|pyrexia|pyrexial|flu(?!\s*(?:vacc|jab|shot))|urti|uri|rti|coryza|coryzal|runny|snotty|cough|coughs|coughing|virus|viral(?!\s+(?:screen|serolog|load)))\b|\b(?:high|raised|had a|a)\s+temp(?:erature)?\b|\btemp(?:erature)?\b[^.]{0,20}\b(last week|days ago|week ago)\b|\b(recent|recently|last week|still|ongoing|current|currently|days ago|week ago|this week)\b[^.]{0,30}\b(cold|colds|infection|illness|unwell)\b(?!\s+(?:feet|hands))|\b(cold|infection|illness)\b[^.]{0,30}\b(last week|days ago|week ago|still|ongoing|recent|recently)\b|\u0631\u0634\u062d|\u0632\u0643\u0627?\u0645|\u062d\u0631\u0627\u0631|\u0643\u062d|\u0633\u0639\u0627\u0644|\u0628\u0631\u062f/gi,
+  C:/vomit|threw up|throw up|emesis|\b(was|been|being|got)\s+sick\b|\bsick\s+(all|on|in|after|the)\b|\b(previous|prior|past|history of|hx( of)?)\s+(ponv|pov|nausea|sickness)\b|\b(ponv|pov)\b[^.]{0,20}\b(after|with|following|at|last|previous|previously|before)\b|\u0637\u0631\u0634|\u0627\u0633\u062a\u0641\u0631\u0627?\u063a|\u062a\u0631\u062c\u064a\u0639/gi,
   D:/\bchest\b[^.]{0,30}\b(not|no|never|wasn'?t)\b|\bnot\s+(examined|auscultated|listened)|\bno\s+chest\s+exam|\b(nobody|no one|didn'?t|did not)\b[^.]{0,20}\b(listen|listened|examine|examined|auscultate|auscultated)\b/i,
-  E:/\b(clear|fluids?|water|juice|drinks?|drinking)\b[^.]{0,40}\b(1|one|an)\s*(h|hr|hrs|hour|hours)\b|\b(1|one|an)\s*(h|hr|hrs|hour|hours)\b[^.]{0,30}\b(clear|fluids?|water|juice|drinks?)\b|\b60\s*min[^.]{0,30}\b(clear|fluids?|water|juice|drinks?)\b/i,
+  E:/\b(clear|fluids?|water|juice|drinks?|drinking)\b[^.]{0,40}\b(1|one|an)\s*(h|hr|hrs|hour|hours)\b|\b(1|one|an)\s*(h|hr|hrs|hour|hours)\b[^.]{0,30}\b(clear|fluids?|water|juice|drinks?)\b|\b60\s*min[^.]{0,30}\b(clear|fluids?|water|juice|drinks?)\b|\b(clear|fluids?|water|juice|drinks?|drinking)\b[^.]{0,40}\b60\s*min/i,
   F:/\b(parent|parental|parents|mother|mum|mom)\b[^.]{0,60}\b(decide|decided|on the day|not agreed|not promised|depend|depends)\b/i
 };
+/* A "no" that belongs to the finding takes the credit away: "no fever", "did not vomit". One that is about the note
+   keeps it: "no mention of a fever", "no URTI recorded". */
+var DENIED = /(?:\b(?:no|not|never|without|denie[sd]|negative for)|\b(?:did|does|do|has|have|had|was|were|is)n'?t)\s+(?:(?!mention|record|document|note|but|hearing|deaf|asthma)[a-z]+\s+){0,2}$/i;
+var ABOUT_NOTE = /^[^.,;\n]{0,40}\b(recorded|documented|mentioned|written|included|listed|in\s+(?:the\s+)?(?:note|notes|record|chart))\b/i;
+function earns(e, text){
+  // a phone's curly apostrophe and the Arabic vowel marks are ironed out first
+  var t = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u064B-\u0652]/g, ''), re = TEXT_CREDIT[e], m;
+  if (!re.global) return re.test(t);
+  re.lastIndex = 0;
+  while ((m = re.exec(t))){ if (!DENIED.test(t.slice(0, m.index)) || ABOUT_NOTE.test(t.slice(m.index + m[0].length))) return true; }
+  return false;
+}
 
 /* ---------- helpers ---------- */
 function $(id){return document.getElementById(id);}
@@ -614,7 +628,7 @@ function renderTranscript(){
   h += '<li class="t-meta">Recording \u00b7 1:12 \u00b7 Gulf Arabic, with English</li>';
   LINES.forEach(function(L){
     var c = L.spk === 'D' ? 'you' : 'mother';
-    h += '<li class="line" data-n="'+L.n+'"><button type="button" class="line-btn" data-n="'+L.n+'" aria-label="Play from line '+L.n+'">'+
+    h += '<li class="line" data-n="'+L.n+'"><button type="button" class="line-btn" data-n="'+L.n+'">'+
          '<span class="who '+c+'">'+speakerLabel(L.spk)+'</span>'+
          '<span class="ar" lang="ar" dir="rtl">'+esc(L.ar)+'</span>'+
          '<span class="en">'+esc(L.en)+'</span></button></li>';
@@ -742,7 +756,7 @@ function scoreNow(){
   ORDER.forEach(function(e){ caught[e] = false; });
   NOTE.forEach(function(r){ if (S.flags[r.id]){ if (r.err) caught[r.err] = true; else falseFlags.push(r.id); } });
   var txt = S.addText.trim();
-  if (txt){ for (var e in TEXT_CREDIT){ if (TEXT_CREDIT[e].test(txt) && !caught[e]){ caught[e] = true; byText[e] = true; } } }
+  if (txt){ for (var e in TEXT_CREDIT){ if (!caught[e] && earns(e, txt)){ caught[e] = true; byText[e] = true; } } }
   var n = 0; ORDER.forEach(function(e){ if (caught[e]) n++; });
   return {caught:caught, byText:byText, falseFlags:falseFlags, n:n, text:txt};
 }
@@ -789,7 +803,7 @@ function omissionHTML(sc){
   var e = 'B', E = ERR.B;
   var h = '<div class="rrow err omission '+(sc.caught[e]?'caught':'missed')+'" id="row-B" data-e="B"><p class="r-fix">'+esc(E.fix)+'</p>'+statusHTML(e, sc);
   if (sc.text){
-    var credited = Object.keys(TEXT_CREDIT).filter(function(k){ return TEXT_CREDIT[k].test(sc.text); });
+    var credited = Object.keys(TEXT_CREDIT).filter(function(k){ return earns(k, sc.text); });
     h += '<p class="added">You added: <q>'+esc(sc.text)+'</q>' + (credited.length ? '' : ' This did not cover any of the six errors.') + '</p>';
   }
   return h + '<div class="r-detail" id="det-B" hidden></div></div>';
